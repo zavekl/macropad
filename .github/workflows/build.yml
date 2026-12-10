@@ -1,0 +1,56 @@
+name: Vérifications M’PAD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Application Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publier l’application autonome
+        shell: pwsh
+        run: dotnet publish Windows/MPAD.csproj -c Release -r win-x64 --self-contained true -o dist/win-x64
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MPAD-win-x64
+          path: dist/win-x64/
+          if-no-files-found: error
+
+  firmware:
+    name: Firmware ESP32-C6
+    runs-on: ubuntu-latest
+    env:
+      ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.x'
+      - name: Installer le cœur et les bibliothèques Arduino
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP32_INDEX"
+          arduino-cli core install esp32:esp32@3.3.12 --additional-urls "$ESP32_INDEX"
+          arduino-cli lib install "NimBLE-Arduino@2.6.0" "Adafruit MCP23017 Arduino Library@2.3.2" "Adafruit BusIO@1.17.4"
+      - name: Compiler pour ESP32-C6 avec USB CDC
+        run: arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc --output-dir dist/esp32-c6 Firmware/MPAD
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MPAD-firmware-esp32c6
+          path: dist/esp32-c6/*.bin
+          if-no-files-found: error

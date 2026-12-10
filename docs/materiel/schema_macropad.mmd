@@ -1,0 +1,34 @@
+flowchart LR
+    J1["J1 — USB-C femelle\nAlimentation seule"]
+    PROT["Protection d'entrée\nF1 + TVS optionnelle\nCbulk"]
+    V5["Rail +5V_SYS\n5 V DC"]
+    V3["Rail +3V3\n3,3 V DC"]
+    GND["GND commun\n0 V"]
+    MCU["U1 — ESP32-C6-N16\nGPIO : 3,3 V"]
+    MCP["U2 — Module MCP23017\n16 E/S, adresse 0x20"]
+    SW["SW1…SW6 — Gateron\nSPST-NO, actifs à LOW"]
+    ENC["ENC1 à ENC4 · EC11 avec poussoir"]
+    TFT["LCD1 — TFT ST7796U + MicroSD\nVCC = +5 V, SPI partagé"]
+    STRIP["LED1 — Ruban WS2812B\noptionnel"]
+
+    J1 -->|"VBUS : 5 V"| PROT --> V5
+    J1 -->|"GND : 0 V"| GND
+    J1 -.->|"CC1/CC2 : Rd 5,1 kΩ"| GND
+    V5 -->|"entrée 5 V"| MCU
+    MCU -->|"régulateur"| V3
+    V5 -->|"5 V"| TFT
+    V3 -->|"3,3 V"| MCP
+
+    MCU -->|"I2C_SDA / I2C_SCL"| MCP
+    MCP -->|"GPA0 à GPA5"| SW
+    SW -->|"contacts"| GND
+    ENC -->|"ENC1/2 · A/B"| MCU
+    ENC -->|"ENC3/4 · A/B et quatre boutons"| MCP
+    MCU -->|"SPI + TFT_CS + TFT_DC + TFT_RST + SD_CS + TFT_BL"| TFT
+    MCU -->|"GPIO6 / LED_DATA : 3,3 V\nRDATA = 330 Ω"| STRIP
+    V5 --> STRIP
+    GND --- MCU
+    GND --- MCP
+    GND --- ENC
+    GND --- TFT
+    GND --- STRIP

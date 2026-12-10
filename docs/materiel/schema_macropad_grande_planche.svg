@@ -1,0 +1,344 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2230" viewBox="0 0 2160 2230">
+<title>MacroPad – Grande planche de câblage</title>
+<desc>Les composants sont représentés par des dessins et leurs broches sont reliées par des fils. Le dessin ne représente pas l’ordre réel des broches sur les cartes.</desc>
+<style>
+text{font-family:Arial,sans-serif;fill:#16263b}.title{font-size:43px;font-weight:bold}.head{font-size:25px;font-weight:bold}.txt{font-size:17px}.small{font-size:15px}.pin{font: bold 17px Consolas,monospace}.white{fill:white}.wire{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.pad{fill:currentColor;stroke:#fff;stroke-width:1.5}.v{color:#c33736}.p{color:#b36500}.g{color:#273447}.s{color:#783bb2}.i{color:#007aa5}.a{color:#16764e}.d{color:#ab2966}.opt{stroke-dasharray:8 7}.key{font-size:18px;font-weight:bold}.screen{font-size:32px;font-weight:bold;fill:#82e8dc}
+</style>
+<rect x="0" y="0" width="2160" height="2230" rx="0" fill="#eef3f8"/>
+<text x="60" y="73" class="title" text-anchor="start">MacroPad · Grande planche de câblage</text>
+<text x="60" y="108" class="txt" text-anchor="start">Trait = fil entre deux pastilles. Répéter une étiquette de rail signifie relier ces points ensemble.</text>
+<text x="60" y="134" class="txt" text-anchor="start">Les positions dessinées des broches sont indicatives. Repérer le nom imprimé sur chaque carte avant de souder.</text>
+<path d="M60 173h44" class="wire v"/>
+<text x="115" y="179" class="key" text-anchor="start">+5 V</text>
+<path d="M346 173h44" class="wire p"/>
+<text x="401" y="179" class="key" text-anchor="start">+3,3 V</text>
+<path d="M632 173h44" class="wire g"/>
+<text x="687" y="179" class="key" text-anchor="start">GND · 0 V</text>
+<path d="M918 173h44" class="wire s"/>
+<text x="973" y="179" class="key" text-anchor="start">SPI · 0 / 3,3 V</text>
+<path d="M1204 173h44" class="wire i"/>
+<text x="1259" y="179" class="key" text-anchor="start">I²C · 0 / 3,3 V</text>
+<path d="M1490 173h44" class="wire a"/>
+<text x="1545" y="179" class="key" text-anchor="start">EC11 · 0 / 3,3 V</text>
+<path d="M1776 173h44" class="wire d"/>
+<text x="1831" y="179" class="key" text-anchor="start">DIN · 0 / 3,3 V</text>
+<rect x="60" y="224" width="255" height="177" rx="12" fill="#d4e5e9"/>
+<text x="81" y="255" class="head" text-anchor="start">J1 · USB-C femelle</text>
+<rect x="90" y="278" width="69" height="67" rx="12" fill="#94a3b8"/>
+<rect x="99" y="291" width="51" height="40" rx="12" fill="#263747"/>
+<rect x="107" y="305" width="35" height="8" rx="12" fill="#e8c878"/>
+<text x="297" y="284" class="pin" text-anchor="end">VBUS</text>
+<circle cx="315" cy="278" r="6" class="v pad"/>
+<text x="297" y="313" class="pin" text-anchor="end">GND</text>
+<circle cx="315" cy="307" r="6" class="g pad"/>
+<text x="297" y="342" class="pin" text-anchor="end">CC1</text>
+<circle cx="315" cy="336" r="6" class="g pad"/>
+<text x="297" y="371" class="pin" text-anchor="end">CC2</text>
+<circle cx="315" cy="365" r="6" class="g pad"/>
+<path d="M315 278H435M515 278H620" class="wire v"/>
+<rect x="435" y="264" width="80" height="28" rx="5" fill="#f8d7ac"/>
+<text x="475" y="284" class="pin" text-anchor="middle">F1</text>
+<circle cx="620" cy="278" r="6" class="v pad"/>
+<text x="632" y="283" class="small" text-anchor="start">+5V_SYS</text>
+<path d="M315 307H620" class="wire g"/>
+<circle cx="620" cy="307" r="6" class="g pad"/>
+<text x="632" y="312" class="small" text-anchor="start">GND</text>
+<path d="M315 336H620" class="wire g"/>
+<rect x="412" y="324" width="130" height="24" rx="5" fill="#fff8e9"/>
+<text x="477" y="341" class="small" text-anchor="middle">R1 · 5,1 kΩ</text>
+<circle cx="620" cy="336" r="6" class="g pad"/>
+<text x="632" y="341" class="small" text-anchor="start">GND</text>
+<path d="M315 365H620" class="wire g"/>
+<rect x="412" y="353" width="130" height="24" rx="5" fill="#fff8e9"/>
+<text x="477" y="370" class="small" text-anchor="middle">R2 · 5,1 kΩ</text>
+<circle cx="620" cy="365" r="6" class="g pad"/>
+<text x="632" y="370" class="small" text-anchor="start">GND</text>
+<text x="81" y="426" class="small" text-anchor="start">R1/R2 seulement si absentes du module USB-C. D+/D− libres.</text>
+<text x="81" y="451" class="small" text-anchor="start">F1 : polyfusible dimensionné selon la charge. Voir le plan de soudure pour le découplage.</text>
+<rect x="675" y="485" width="432" height="653" rx="18" fill="#196655"/>
+<rect x="815" y="485" width="125" height="48" rx="6" fill="#abb9c5"/>
+<rect x="834" y="496" width="87" height="28" rx="5" fill="#253341"/>
+<rect x="796" y="591" width="185" height="173" rx="12" fill="#9caebe"/>
+<rect x="813" y="608" width="151" height="138" rx="9" fill="#d3dde5"/>
+<text x="888" y="661" class="head" text-anchor="middle">ESP32-C6</text>
+<text x="888" y="693" class="pin" text-anchor="middle">U1 · N16</text>
+<rect x="802" y="800" width="159" height="83" rx="8" fill="#123e3c"/>
+<text x="881" y="837" class="pin white" text-anchor="middle">CARTE U1</text>
+<text x="881" y="858" class="small white" text-anchor="middle">Logique 3,3 V</text>
+<rect x="1490" y="485" width="589" height="555" rx="17" fill="#21725e"/>
+<rect x="1748" y="541" width="269" height="363" rx="15" fill="#142b43"/>
+<rect x="1764" y="557" width="237" height="331" rx="11" fill="#1b4360"/>
+<path d="M1792 779l44-51 49 24 83-93" fill="none" stroke="#52b9bd" stroke-width="4"/>
+<text x="1882" y="634" class="screen" text-anchor="middle">ÉCRAN TFT</text>
+<text x="1882" y="668" class="pin white" text-anchor="middle">LCD1 · ST7796U</text>
+<rect x="1797" y="925" width="174" height="60" rx="12" fill="#aab8c5"/>
+<text x="1884" y="962" class="pin" text-anchor="middle">MicroSD</text>
+<path d="M1107 610H1490" class="wire s"/>
+<circle cx="1107" cy="610" r="6" class="s pad"/>
+<circle cx="1490" cy="610" r="6" class="s pad"/>
+<text x="1091" y="616" class="pin white" text-anchor="end">GPIO21</text>
+<text x="1508" y="616" class="pin white" text-anchor="start">3 LCD_CS</text>
+<text x="1300" y="601" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1107 652H1490" class="wire s"/>
+<circle cx="1107" cy="652" r="6" class="s pad"/>
+<circle cx="1490" cy="652" r="6" class="s pad"/>
+<text x="1091" y="658" class="pin white" text-anchor="end">GPIO23</text>
+<text x="1508" y="658" class="pin white" text-anchor="start">4 LCD_RST</text>
+<text x="1300" y="643" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1107 694H1490" class="wire s"/>
+<circle cx="1107" cy="694" r="6" class="s pad"/>
+<circle cx="1490" cy="694" r="6" class="s pad"/>
+<text x="1091" y="700" class="pin white" text-anchor="end">GPIO22</text>
+<text x="1508" y="700" class="pin white" text-anchor="start">5 LCD_RS / DC</text>
+<text x="1300" y="685" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1107 736H1490" class="wire s"/>
+<circle cx="1107" cy="736" r="6" class="s pad"/>
+<circle cx="1490" cy="736" r="6" class="s pad"/>
+<text x="1091" y="742" class="pin white" text-anchor="end">GPIO19</text>
+<text x="1508" y="742" class="pin white" text-anchor="start">6 SDI / MOSI</text>
+<text x="1300" y="727" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1107 778H1490" class="wire s"/>
+<circle cx="1107" cy="778" r="6" class="s pad"/>
+<circle cx="1490" cy="778" r="6" class="s pad"/>
+<text x="1091" y="784" class="pin white" text-anchor="end">GPIO18</text>
+<text x="1508" y="784" class="pin white" text-anchor="start">7 SCK</text>
+<text x="1300" y="769" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1107 820H1490" class="wire s opt"/>
+<circle cx="1107" cy="820" r="6" class="s pad"/>
+<circle cx="1490" cy="820" r="6" class="s pad"/>
+<text x="1091" y="826" class="pin white" text-anchor="end">GPIO10</text>
+<text x="1508" y="826" class="pin white" text-anchor="start">8 LED · à vérifier</text>
+<text x="1300" y="811" class="small" text-anchor="middle">si entrée logique</text>
+<path d="M1107 862H1490" class="wire s"/>
+<circle cx="1107" cy="862" r="6" class="s pad"/>
+<circle cx="1490" cy="862" r="6" class="s pad"/>
+<text x="1091" y="868" class="pin white" text-anchor="end">GPIO20</text>
+<text x="1508" y="868" class="pin white" text-anchor="start">9 SDO / MISO</text>
+<text x="1300" y="853" class="small" text-anchor="middle">← vers ESP32</text>
+<path d="M1107 904H1490" class="wire s"/>
+<circle cx="1107" cy="904" r="6" class="s pad"/>
+<circle cx="1490" cy="904" r="6" class="s pad"/>
+<text x="1091" y="910" class="pin white" text-anchor="end">GPIO11</text>
+<text x="1508" y="910" class="pin white" text-anchor="start">14 SD_CS</text>
+<text x="1300" y="895" class="small" text-anchor="middle">→ vers écran</text>
+<path d="M1350 517H1490" class="wire v"/>
+<circle cx="1350" cy="517" r="6" class="v pad"/>
+<text x="1338" y="522" class="small" text-anchor="end">+5V_SYS</text>
+<circle cx="1490" cy="517" r="6" class="v pad"/>
+<text x="1508" y="523" class="pin white" text-anchor="start">1 VCC</text>
+<path d="M1350 555H1490" class="wire g"/>
+<circle cx="1350" cy="555" r="6" class="g pad"/>
+<text x="1338" y="560" class="small" text-anchor="end">GND</text>
+<circle cx="1490" cy="555" r="6" class="g pad"/>
+<text x="1508" y="561" class="pin white" text-anchor="start">2 GND</text>
+<text x="1510" y="993" class="small white" text-anchor="start">10–13 CTP · laisser libres</text>
+<text x="1490" y="1068" class="small" text-anchor="start">Vérifier LED et le niveau de MISO sur le module réel.</text>
+<path d="M543 532H675" class="wire v"/>
+<circle cx="543" cy="532" r="6" class="v pad"/>
+<text x="531" y="537" class="small" text-anchor="end">+5V_SYS</text>
+<circle cx="675" cy="532" r="6" class="v pad"/>
+<text x="692" y="538" class="pin white" text-anchor="start">5V</text>
+<path d="M543 574H675" class="wire g"/>
+<circle cx="543" cy="574" r="6" class="g pad"/>
+<text x="531" y="579" class="small" text-anchor="end">GND</text>
+<circle cx="675" cy="574" r="6" class="g pad"/>
+<text x="692" y="580" class="pin white" text-anchor="start">GND</text>
+<rect x="60" y="608" width="587" height="482" rx="14" fill="#fff"/>
+<text x="76" y="643" class="head">Trois encodeurs EC11 avec poussoir</text>
+<text x="76" y="676" class="small">A/B : rotation · SW1/SW2 : poussoir · C : commun de rotation.</text>
+<text x="76" y="704" class="small">Contacts passifs, sans VCC. Entrées avec rappel à 3,3 V.</text>
+<text x="76" y="732" class="small">Relier chaque trait à la pastille U1/U2 du même nom.</text>
+<g transform="translate(81 758)">
+<rect width="190" height="202" rx="12" fill="#d1dce7"/>
+<text x="16" y="33" class="head">ENC1 · EC11</text>
+<circle cx="76" cy="110" r="44" fill="#8294a8"/>
+<circle cx="76" cy="110" r="32" fill="#273c53"/>
+<path d="M76 90v14" stroke="#fff" stroke-width="4"/>
+<text x="34" y="177" class="small">Axe poussoir</text>
+<text x="175" y="61" class="pin" text-anchor="end">A</text><path d="M190 55H291" class="wire a"/><circle cx="190" cy="55" r="6" class="a pad"/><circle cx="291" cy="55" r="6" class="a pad"/><text x="302" y="61" class="pin">U2 GPB0</text>
+<text x="175" y="91" class="pin" text-anchor="end">B</text><path d="M190 85H291" class="wire a"/><circle cx="190" cy="85" r="6" class="a pad"/><circle cx="291" cy="85" r="6" class="a pad"/><text x="302" y="91" class="pin">U2 GPB1</text>
+<text x="175" y="121" class="pin" text-anchor="end">C</text><path d="M190 115H291" class="wire g"/><circle cx="190" cy="115" r="6" class="g pad"/><circle cx="291" cy="115" r="6" class="g pad"/><text x="302" y="121" class="pin">GND</text>
+<text x="175" y="151" class="pin" text-anchor="end">SW1</text><path d="M190 145H291" class="wire i"/><circle cx="190" cy="145" r="6" class="i pad"/><circle cx="291" cy="145" r="6" class="i pad"/><text x="302" y="151" class="pin">U1 GPIO0</text>
+<text x="175" y="181" class="pin" text-anchor="end">SW2</text><path d="M190 175H291" class="wire g"/><circle cx="190" cy="175" r="6" class="g pad"/><circle cx="291" cy="175" r="6" class="g pad"/><text x="302" y="181" class="pin">GND</text>
+</g>
+<text x="77" y="1005" class="small">Les fils de ENC2 et ENC3 figurent en bas de la planche.</text>
+<text x="689" y="659" class="pin white">GPIO0 · ENC1 SW1</text>
+<text x="689" y="701" class="pin white">GPIO1 · ENC2 SW1</text>
+<text x="689" y="743" class="pin white">GPIO2 · ENC3 SW1</text>
+<text x="77" y="1033" class="small">Identifier les contacts au multimètre avant soudure.</text>
+<rect x="80" y="1180" width="341" height="113" rx="13" fill="#dde6ec"/>
+<rect x="96" y="1214" width="34" height="32" rx="5" fill="#f2ce76"/>
+<rect x="153" y="1214" width="34" height="32" rx="5" fill="#f2ce76"/>
+<rect x="210" y="1214" width="34" height="32" rx="5" fill="#f2ce76"/>
+<rect x="267" y="1214" width="34" height="32" rx="5" fill="#f2ce76"/>
+<rect x="324" y="1214" width="34" height="32" rx="5" fill="#f2ce76"/>
+<text x="86" y="1164" class="head" text-anchor="start">LED1 · Ruban WS2812B</text>
+<path d="M675 1090H569M470 1090H452V1210H421" class="wire d"/>
+<rect x="470" y="1080" width="99" height="23" rx="4" fill="#fff8e9"/>
+<text x="519" y="1097" class="small" text-anchor="middle">R3 · 330 Ω</text>
+<circle cx="675" cy="1090" r="6" class="d pad"/>
+<circle cx="421" cy="1210" r="6" class="d pad"/>
+<text x="689" y="1096" class="pin white" text-anchor="start">GPIO6</text>
+<text x="406" y="1203" class="pin" text-anchor="end">DIN</text>
+<path d="M421 1250H490" class="wire v"/>
+<circle cx="490" cy="1250" r="6" class="v pad"/>
+<text x="502" y="1255" class="small" text-anchor="start">+5 V ruban</text>
+<circle cx="421" cy="1250" r="6" class="v pad"/>
+<path d="M421 1277H490" class="wire g"/>
+<circle cx="490" cy="1277" r="6" class="g pad"/>
+<text x="502" y="1282" class="small" text-anchor="start">GND</text>
+<circle cx="421" cy="1277" r="6" class="g pad"/>
+<text x="80" y="1332" class="small" text-anchor="start">DIN direct à 3,3 V via R3. Tester le ruban réel.</text>
+<text x="80" y="1355" class="small" text-anchor="start">Masse commune avec l’ESP32, y compris si le 5 V est séparé.</text>
+<rect x="1060" y="1255" width="393" height="443" rx="17" fill="#196655"/>
+<text x="1256" y="1295" class="head white" text-anchor="middle">U2 · MCP23017</text>
+<rect x="1173" y="1372" width="153" height="172" rx="8" fill="#193245"/>
+<text x="1249" y="1455" class="pin white" text-anchor="middle">MCP23017</text>
+<text x="1249" y="1480" class="small white" text-anchor="middle">16 E/S</text>
+<path d="M1034 1138V1335H1060" class="wire i"/>
+<circle cx="1034" cy="1138" r="6" class="i pad"/>
+<circle cx="1060" cy="1335" r="6" class="i pad"/>
+<text x="1034" y="1118" class="small white" text-anchor="middle">GPIO16</text>
+<text x="1073" y="1340" class="pin white" text-anchor="start">SDA</text>
+<path d="M950 1138V1381H1060" class="wire i"/>
+<circle cx="950" cy="1138" r="6" class="i pad"/>
+<circle cx="1060" cy="1381" r="6" class="i pad"/>
+<text x="950" y="1118" class="small white" text-anchor="middle">GPIO17</text>
+<text x="1073" y="1386" class="pin white" text-anchor="start">SCL</text>
+<path d="M855 1138V1427H1060" class="wire p"/>
+<circle cx="855" cy="1138" r="6" class="p pad"/>
+<circle cx="1060" cy="1427" r="6" class="p pad"/>
+<text x="855" y="1118" class="small white" text-anchor="middle">3V3</text>
+<path d="M855 1260H880" class="wire p"/>
+<circle cx="855" cy="1260" r="5" class="p pad"/>
+<circle cx="880" cy="1260" r="6" class="p pad"/>
+<text x="890" y="1265" class="small">+3V3</text>
+<text x="1073" y="1432" class="pin white" text-anchor="start">VCC</text>
+<path d="M775 1138V1473H1060" class="wire g"/>
+<circle cx="775" cy="1138" r="6" class="g pad"/>
+<circle cx="1060" cy="1473" r="6" class="g pad"/>
+<text x="775" y="1118" class="small white" text-anchor="middle">GND</text>
+<text x="1073" y="1478" class="pin white" text-anchor="start">GND</text>
+<text x="1254" y="1578" class="small white" text-anchor="middle">A0/A1/A2 → GND si accessibles</text>
+<text x="1074" y="1642" class="small white">GPB0/1 · ENC1 A/B</text>
+<text x="1074" y="1670" class="small white">GPB2/3 · ENC2 A/B    GPB4/5 · ENC3 A/B</text>
+<text x="1254" y="1605" class="small white" text-anchor="middle">Adresse 0x20 · INTA/INTB libres</text>
+<rect x="1755" y="1301" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1311" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1328h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1333" class="pin" text-anchor="start">SW1</text>
+<path d="M1453 1322H1755" class="wire i"/>
+<circle cx="1453" cy="1322" r="6" class="i pad"/>
+<circle cx="1755" cy="1322" r="6" class="i pad"/>
+<text x="1437" y="1328" class="pin white" text-anchor="end">GPA0</text>
+<text x="1770" y="1328" class="pin" text-anchor="start">A</text>
+<path d="M1991 1334H2050" class="wire g"/>
+<circle cx="1991" cy="1334" r="6" class="g pad"/>
+<circle cx="2050" cy="1334" r="6" class="g pad"/>
+<text x="2062" y="1339" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1339" class="pin" text-anchor="end">B</text>
+<rect x="1755" y="1366" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1376" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1393h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1398" class="pin" text-anchor="start">SW2</text>
+<path d="M1453 1387H1755" class="wire i"/>
+<circle cx="1453" cy="1387" r="6" class="i pad"/>
+<circle cx="1755" cy="1387" r="6" class="i pad"/>
+<text x="1437" y="1393" class="pin white" text-anchor="end">GPA1</text>
+<text x="1770" y="1393" class="pin" text-anchor="start">A</text>
+<path d="M1991 1399H2050" class="wire g"/>
+<circle cx="1991" cy="1399" r="6" class="g pad"/>
+<circle cx="2050" cy="1399" r="6" class="g pad"/>
+<text x="2062" y="1404" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1404" class="pin" text-anchor="end">B</text>
+<rect x="1755" y="1431" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1441" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1458h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1463" class="pin" text-anchor="start">SW3</text>
+<path d="M1453 1452H1755" class="wire i"/>
+<circle cx="1453" cy="1452" r="6" class="i pad"/>
+<circle cx="1755" cy="1452" r="6" class="i pad"/>
+<text x="1437" y="1458" class="pin white" text-anchor="end">GPA2</text>
+<text x="1770" y="1458" class="pin" text-anchor="start">A</text>
+<path d="M1991 1464H2050" class="wire g"/>
+<circle cx="1991" cy="1464" r="6" class="g pad"/>
+<circle cx="2050" cy="1464" r="6" class="g pad"/>
+<text x="2062" y="1469" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1469" class="pin" text-anchor="end">B</text>
+<rect x="1755" y="1496" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1506" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1523h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1528" class="pin" text-anchor="start">SW4</text>
+<path d="M1453 1517H1755" class="wire i"/>
+<circle cx="1453" cy="1517" r="6" class="i pad"/>
+<circle cx="1755" cy="1517" r="6" class="i pad"/>
+<text x="1437" y="1523" class="pin white" text-anchor="end">GPA3</text>
+<text x="1770" y="1523" class="pin" text-anchor="start">A</text>
+<path d="M1991 1529H2050" class="wire g"/>
+<circle cx="1991" cy="1529" r="6" class="g pad"/>
+<circle cx="2050" cy="1529" r="6" class="g pad"/>
+<text x="2062" y="1534" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1534" class="pin" text-anchor="end">B</text>
+<rect x="1755" y="1561" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1571" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1588h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1593" class="pin" text-anchor="start">SW5</text>
+<path d="M1453 1582H1755" class="wire i"/>
+<circle cx="1453" cy="1582" r="6" class="i pad"/>
+<circle cx="1755" cy="1582" r="6" class="i pad"/>
+<text x="1437" y="1588" class="pin white" text-anchor="end">GPA4</text>
+<text x="1770" y="1588" class="pin" text-anchor="start">A</text>
+<path d="M1991 1594H2050" class="wire g"/>
+<circle cx="1991" cy="1594" r="6" class="g pad"/>
+<circle cx="2050" cy="1594" r="6" class="g pad"/>
+<text x="2062" y="1599" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1599" class="pin" text-anchor="end">B</text>
+<rect x="1755" y="1626" width="236" height="55" rx="9" fill="#d6e0e9"/>
+<rect x="1823" y="1636" width="60" height="35" rx="6" fill="#8b9db0"/>
+<path d="M1842 1653h22m-11-11v22" stroke="#b85143" stroke-width="5"/>
+<text x="1894" y="1658" class="pin" text-anchor="start">SW6</text>
+<path d="M1453 1647H1755" class="wire i"/>
+<circle cx="1453" cy="1647" r="6" class="i pad"/>
+<circle cx="1755" cy="1647" r="6" class="i pad"/>
+<text x="1437" y="1653" class="pin white" text-anchor="end">GPA5</text>
+<text x="1770" y="1653" class="pin" text-anchor="start">A</text>
+<path d="M1991 1659H2050" class="wire g"/>
+<circle cx="1991" cy="1659" r="6" class="g pad"/>
+<circle cx="2050" cy="1659" r="6" class="g pad"/>
+<text x="2062" y="1664" class="small" text-anchor="start">GND</text>
+<text x="1978" y="1664" class="pin" text-anchor="end">B</text>
+<text x="1480" y="1722" class="small" text-anchor="start">Gateron G Pro 3.0 · A/B : contacts métalliques interchangeables.</text>
+<text x="1480" y="1746" class="small" text-anchor="start">Ergot mécanique libre. Relâché ≈ 3,3 V, appuyé ≈ 0 V.</text>
+<text x="1480" y="1780" class="small">GPIO utilisés · ESP32 : 13 + 1 pour le ruban · MCP23017 : 12 entrées sur 14</text>
+<text x="62" y="1760" class="head" text-anchor="start">I²C du montage complet : SDA = GPIO16, SCL = GPIO17.</text>
+<text x="62" y="1790" class="small" text-anchor="start">Le programme de test utilise GPIO6/GPIO7. Régler ses broches sur 16 et 17 pour suivre ce schéma.</text>
+<text x="62" y="1814" class="small" text-anchor="start">Rappels I²C vers 3,3 V. Ajouter les résistances uniquement si elles sont absentes du module.</text>
+<g transform="translate(81 1930)">
+<rect width="190" height="202" rx="12" fill="#d1dce7"/>
+<text x="16" y="33" class="head">ENC2 · EC11</text>
+<circle cx="76" cy="110" r="44" fill="#8294a8"/>
+<circle cx="76" cy="110" r="32" fill="#273c53"/>
+<path d="M76 90v14" stroke="#fff" stroke-width="4"/>
+<text x="34" y="177" class="small">Axe poussoir</text>
+<text x="175" y="61" class="pin" text-anchor="end">A</text><path d="M190 55H291" class="wire a"/><circle cx="190" cy="55" r="6" class="a pad"/><circle cx="291" cy="55" r="6" class="a pad"/><text x="302" y="61" class="pin">U2 GPB2</text>
+<text x="175" y="91" class="pin" text-anchor="end">B</text><path d="M190 85H291" class="wire a"/><circle cx="190" cy="85" r="6" class="a pad"/><circle cx="291" cy="85" r="6" class="a pad"/><text x="302" y="91" class="pin">U2 GPB3</text>
+<text x="175" y="121" class="pin" text-anchor="end">C</text><path d="M190 115H291" class="wire g"/><circle cx="190" cy="115" r="6" class="g pad"/><circle cx="291" cy="115" r="6" class="g pad"/><text x="302" y="121" class="pin">GND</text>
+<text x="175" y="151" class="pin" text-anchor="end">SW1</text><path d="M190 145H291" class="wire i"/><circle cx="190" cy="145" r="6" class="i pad"/><circle cx="291" cy="145" r="6" class="i pad"/><text x="302" y="151" class="pin">U1 GPIO1</text>
+<text x="175" y="181" class="pin" text-anchor="end">SW2</text><path d="M190 175H291" class="wire g"/><circle cx="190" cy="175" r="6" class="g pad"/><circle cx="291" cy="175" r="6" class="g pad"/><text x="302" y="181" class="pin">GND</text>
+</g>
+<g transform="translate(764 1930)">
+<rect width="190" height="202" rx="12" fill="#d1dce7"/>
+<text x="16" y="33" class="head">ENC3 · EC11</text>
+<circle cx="76" cy="110" r="44" fill="#8294a8"/>
+<circle cx="76" cy="110" r="32" fill="#273c53"/>
+<path d="M76 90v14" stroke="#fff" stroke-width="4"/>
+<text x="34" y="177" class="small">Axe poussoir</text>
+<text x="175" y="61" class="pin" text-anchor="end">A</text><path d="M190 55H291" class="wire a"/><circle cx="190" cy="55" r="6" class="a pad"/><circle cx="291" cy="55" r="6" class="a pad"/><text x="302" y="61" class="pin">U2 GPB4</text>
+<text x="175" y="91" class="pin" text-anchor="end">B</text><path d="M190 85H291" class="wire a"/><circle cx="190" cy="85" r="6" class="a pad"/><circle cx="291" cy="85" r="6" class="a pad"/><text x="302" y="91" class="pin">U2 GPB5</text>
+<text x="175" y="121" class="pin" text-anchor="end">C</text><path d="M190 115H291" class="wire g"/><circle cx="190" cy="115" r="6" class="g pad"/><circle cx="291" cy="115" r="6" class="g pad"/><text x="302" y="121" class="pin">GND</text>
+<text x="175" y="151" class="pin" text-anchor="end">SW1</text><path d="M190 145H291" class="wire i"/><circle cx="190" cy="145" r="6" class="i pad"/><circle cx="291" cy="145" r="6" class="i pad"/><text x="302" y="151" class="pin">U1 GPIO2</text>
+<text x="175" y="181" class="pin" text-anchor="end">SW2</text><path d="M190 175H291" class="wire g"/><circle cx="190" cy="175" r="6" class="g pad"/><circle cx="291" cy="175" r="6" class="g pad"/><text x="302" y="181" class="pin">GND</text>
+</g>
+
+<text x="80" y="2181" class="small">GPA7 et GPB7 : sorties uniquement. Lire GPB0 à GPB5 régulièrement pour les phases des trois EC11.</text>
+</svg>
