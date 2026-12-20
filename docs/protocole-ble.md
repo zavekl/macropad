@@ -6,8 +6,9 @@ L’ESP32 annonce le périphérique `M'PAD`. Le client Windows recherche le serv
 | --- | --- |
 | Service | `6e400001-b5a3-f393-e0a9-e50e24dcca9e` |
 | Caractéristique d’événement | `6e400003-b5a3-f393-e0a9-e50e24dcca9e` |
+| Écriture des données écran et confirmations | `6e400002-b5a3-f393-e0a9-e50e24dcca9e` |
 
-Une notification compte **trois octets** dans l’ordre `type, index, valeur`. La valeur est un entier signé sur 8 bits.
+Une notification de commande physique compte **trois octets** dans l’ordre `type, index, valeur`. La valeur est un entier signé sur 8 bits.
 
 | Type | Index | Valeur | Interprétation |
 | --- | --- | --- | --- |
@@ -17,4 +18,4 @@ Une notification compte **trois octets** dans l’ordre `type, index, valeur`. L
 
 Par exemple, `01 07 01` correspond à l’appui sur E1, et `02 03 FF` à un cran négatif sur E3. Le logiciel déclenche les actions de touche à l’appui et ignore les relâchements pour les macros. Le firmware filtre les rebonds des boutons et comptabilise les transitions des encodeurs.
 
-Le protocole actuel va de l’ESP32 vers Windows. Une future commande de luminosité ou d’affichage nécessitera un canal en écriture et une définition de son format. La version actuelle ne fournit ni authentification de la carte ni sélection entre plusieurs périphériques portant le service.
+Le [protocole d’affichage tactile](interface-tactile.md#protocole-ble-version-1) décrit les écritures Windows → ESP32, leurs confirmations et les événements tactiles distincts. La version actuelle ne fournit ni authentification de la carte ni sélection entre plusieurs périphériques portant le service.

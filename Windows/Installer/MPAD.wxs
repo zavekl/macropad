@@ -1,0 +1,21 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="M’PAD" Manufacturer="zavekl" Version="$(var.Version)"
+           Language="1036" Scope="perMachine" UpgradeCode="719EEE57-C9C9-49F0-BD7C-D7F0F76A18EB">
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de M’PAD est déjà installée." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="MpadIcon" SourceFile="Windows/MPAD.ico" />
+    <Property Id="ARPPRODUCTICON" Value="MpadIcon" />
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="MPAD">
+        <Component Id="MpadApplication">
+          <File Id="MpadExe" Source="$(var.PublishDir)/MPAD.exe" KeyPath="yes">
+            <Shortcut Id="MpadStartMenu" Directory="ProgramMenuFolder" Name="M’PAD"
+                      Advertise="yes" WorkingDirectory="INSTALLFOLDER" Icon="MpadIcon" />
+          </File>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>

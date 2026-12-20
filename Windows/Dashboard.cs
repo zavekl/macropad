@@ -34,6 +34,7 @@ public sealed class Dashboard : Window
     static readonly (string Suffix, string Caption)[] EncoderGestures =
         { ("-","Rotation gauche"), ("+","Rotation droite"), ("P","Appui") };
     readonly Ble ble = new();
+    readonly TouchPanel touchPanel;
     readonly Forms.NotifyIcon tray;
     readonly System.Drawing.Icon trayIcon;
     readonly Channel<(string Control, string Script)> queue = Channel.CreateBounded<(string, string)>(
@@ -44,9 +45,14 @@ public sealed class Dashboard : Window
     readonly TextBlock padGesture = Mono("–",38,BlueLight);
     readonly TextBlock padAction = Label("En attente", 19, Text, true);
     bool exiting, enabled = true, editing;
+    readonly ContentControl mainView=new();
+    UIElement? consoleView, settingsView;
+    string settingsSection="Général";
+    Action<string>? selectSettingsSection;
 
     public Dashboard()
     {
+        touchPanel = new TouchPanel(this,ble,()=>ShowSettings("Écran tactile"),()=>enabled&&!editing);
         Title = "M’PAD";
         Width = 1240;
         Height = 870;
@@ -83,9 +89,9 @@ public sealed class Dashboard : Window
 
     UIElement Build()
     {
-        var root = new StackPanel { Margin = new Thickness(30, 20, 30, 22) };
+        var root = new DockPanel { Margin = new Thickness(28, 16, 28, 18) };
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 21) };
-        var settings = Button("Paramètres", Settings, Background);
+        var settings = Button("Paramètres", ()=>ShowSettings(settingsSection), Background);
         settings.Padding = new Thickness(15,9,15,9);
         settings.Margin = new Thickness(12,0,0,0);
         var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -104,12 +110,18 @@ public sealed class Dashboard : Window
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(11,7,11,7),
             VerticalAlignment = VerticalAlignment.Center
         });
+        var console=Button("Console",()=>{touchPanel.LeaveSettings();mainView.Content=consoleView;},Background);
+        console.Margin=new Thickness(12,0,0,0);
+        tools.Children.Add(console);
         tools.Children.Add(settings);
         header.Children.Add(tools);
         var heading=Label("Console M’PAD",41,Gradient("#F5FBFF","#A6D4FF",90),true);
         heading.FontFamily=new FontFamily("Bahnschrift, Segoe UI");
         header.Children.Add(heading);
+        DockPanel.SetDock(header,Dock.Top);
         root.Children.Add(header);
+        root.Children.Add(mainView);
+        var consoleContent=new StackPanel();
 
         var padCard = Panel(BuildDevice(),0);
         padCard.Background = new RadialGradientBrush(Color.FromRgb(28,38,66),Color.FromRgb(11,17,32))
@@ -117,9 +129,11 @@ public sealed class Dashboard : Window
             Center=new Point(.5,.52), GradientOrigin=new Point(.5,.52), RadiusX=.64, RadiusY=.85
         };
         padCard.ClipToBounds = true;
-        root.Children.Add(padCard);
-        root.Children.Add(BuildControls());
-        return new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        consoleContent.Children.Add(padCard);
+        consoleContent.Children.Add(BuildControls());
+        consoleView=new ScrollViewer { Content=consoleContent, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
+        mainView.Content=consoleView;
+        return root;
     }
 
     UIElement BuildControls()
@@ -343,6 +357,7 @@ public sealed class Dashboard : Window
     void UpdateConnection(string message)
     {
         bool connected=message=="Connecté";
+        touchPanel.Connection(connected);
         status.Text=message;
         indicator.Foreground=connected?Green:Blue;
         tray.Text=connected?"M’PAD — Connecté":"M’PAD — Déconnecté";
@@ -457,6 +472,7 @@ public sealed class Dashboard : Window
     void Exit()
     {
         exiting=true;
+        touchPanel.Dispose();
         ble.Dispose();
         tray.Visible=false;
         tray.Dispose();
@@ -478,17 +494,67 @@ public sealed class Dashboard : Window
         catch(Exception ex) { ShowPadMessage("PARAMÈTRES",ex.Message); }
     }
 
-    void Settings()
+    void ShowSettings(string section)
     {
-        var window=new Window { Owner=this, Title="Paramètres", Width=445, SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner };
-        var panel=new StackPanel { Margin=new Thickness(22) };
-        var startup=new CheckBox { Content="Démarrer avec Windows", IsChecked=IsStartup(), Foreground=Text, Margin=new Thickness(0,5,0,14) };
+        if(!IsVisible) Open();
+        settingsView ??= BuildSettings();
+        mainView.Content=settingsView;
+        selectSettingsSection?.Invoke(section);
+    }
+
+    UIElement BuildSettings()
+    {
+        var general=new StackPanel();
+        var startup=new CheckBox { Content="Démarrer avec Windows", Foreground=Text, Margin=new Thickness(0,5,0,14) };
         startup.Click+=(_,_)=>SetStartupSafely(startup.IsChecked==true);
-        panel.Children.Add(startup);
+        general.Children.Add(startup);
         var description=Label("Fermer la fenêtre laisse M’PAD actif dans la zone de notification.",13,Pale);
         description.TextWrapping=TextWrapping.Wrap;
-        panel.Children.Add(description);
-        Frame(window,panel);
-        window.ShowDialog();
+        general.Children.Add(description);
+
+        var sections=new List<(string Title,UIElement View)> { ("Général",general) };
+        sections.AddRange(touchPanel.BuildSettings());
+        var root=new DockPanel();
+        var menu=new StackPanel();
+        var menuHeading=Label("Paramètres",19,Text,true);
+        menuHeading.Margin=new Thickness(2,0,0,15);
+        menu.Children.Add(menuHeading);
+        var navigation=Panel(menu,16);
+        navigation.Width=188;
+        navigation.Margin=new Thickness(0,0,16,0);
+        DockPanel.SetDock(navigation,Dock.Left);
+        root.Children.Add(navigation);
+        var heading=Label("",26,Text,true);
+        heading.Margin=new Thickness(0,0,0,16);
+        var details=new DockPanel();
+        DockPanel.SetDock(heading,Dock.Top);
+        details.Children.Add(heading);
+        var content=new ScrollViewer { VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
+        details.Children.Add(content);
+        root.Children.Add(Panel(details,22));
+
+        var buttons=new Dictionary<string,Button>();
+        void Select(string title)
+        {
+            if (settingsSection=="Écran tactile" && title!=settingsSection) touchPanel.LeaveSettings();
+            settingsSection=title;
+            heading.Text=title;
+            startup.IsChecked=IsStartup();
+            content.Content=sections.First(section=>section.Title==title).View;
+            content.ScrollToTop();
+            foreach(var (name,button) in buttons) {
+                button.Background=name==title?Signal:Surface;
+                button.BorderBrush=name==title?Blue:Edge;
+            }
+        }
+        foreach(var (title,_) in sections) {
+            var button=Button(title,()=>Select(title),Surface);
+            button.HorizontalContentAlignment=HorizontalAlignment.Left;
+            button.Margin=new Thickness(0,0,0,6);
+            buttons.Add(title,button);
+            menu.Children.Add(button);
+        }
+        selectSettingsSection=Select;
+        return root;
     }
 }

@@ -23,7 +23,7 @@ Les fiches reflètent les notes de conception et les modules envisagés. Vérifi
 
 ## Écran, microSD et éclairage
 
-Le firmware livré ne pilote ni le TFT ni la microSD ni le ruban. Le plan prévoit un bus SPI partagé par le TFT et la microSD avec des sélections distinctes, et GPIO6 pour le signal du ruban.
+Le firmware pilote le TFT et lit l'animation de démarrage sur microSD, sur un bus SPI partagé avec des sélections distinctes. Voir [Animation de démarrage](../animation-demarrage.md) pour les broches et les essais. Le ruban n'est pas piloté ; le plan prévoit GPIO6 pour son signal.
 
 Pour les images, une option de mise en œuvre est de stocker les données sur microSD et d’envoyer des bandes RGB565 à l’écran. Un écran complet à 320 × 480 représente 300 Kio. Un tampon de 16 lignes ne retient que 10 Kio de pixels. Pour l’animation, redessiner la zone qui bouge limite le trafic SPI. Les temps de transfert et la RAM libre doivent être mesurés avec le BLE actif.
 

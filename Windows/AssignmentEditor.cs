@@ -27,7 +27,8 @@ sealed class AssignmentEditor : Window
     readonly Border previewFrame;
     readonly string original;
     string pending;
-    bool listening;
+    bool listening, sequence;
+    readonly List<string> recorded=new();
     public string? Result { get; private set; }
 
     public AssignmentEditor(string control, string current)
@@ -48,13 +49,17 @@ sealed class AssignmentEditor : Window
         previewFrame.Background=Gradient("#112C44","#0B1526",60);
         previewFrame.Margin=new Thickness(0,14,0,12);
         root.Children.Add(previewFrame);
-        capture=Button("Enregistrer un raccourci clavier",StartCapture,Signal,BlueLight,10);
+        capture=Button("Enregistrer un raccourci clavier",()=>StartCapture(false),Signal,BlueLight,10);
         capture.Padding=new Thickness(12,10,12,10);
         capture.HorizontalAlignment=HorizontalAlignment.Stretch;
         capture.Margin=new Thickness(0,0,0,12);
         root.Children.Add(capture);
+        var recordSequence=Button("Enregistrer une séquence de touches",()=>StartCapture(true));
+        recordSequence.Margin=new Thickness(0,0,0,10);
+        root.Children.Add(recordSequence);
 
-        var instruction=Label("Clique, puis appuie sur la combinaison voulue.",12,Pale);
+        var instruction=Label("Pour une séquence, joue les touches dans l’ordre puis clique sur Terminer.",12,Pale);
+        instruction.TextWrapping=TextWrapping.Wrap;
         instruction.Margin=new Thickness(0,0,0,15);
         root.Children.Add(instruction);
         var choices=new StackPanel();
@@ -99,28 +104,46 @@ sealed class AssignmentEditor : Window
         {
             if(!listening) return;
             e.Handled=true;
-            Key key=e.Key==Key.System?e.SystemKey:e.Key;
-            if(IsModifier(key)||e.IsRepeat) return;
-            int vk=KeyInterop.VirtualKeyFromKey(key);
-            if(vk<=0||vk>255) return;
-            StopCapture();
-            SetPending(ShortcutFor(vk,Keyboard.Modifiers));
+            if(CapturedShortcut(e) is not { } shortcut) return;
+            if(sequence) {
+                if(recorded.Count>=24) return;
+                recorded.Add(shortcut);
+                ShowSequence();
+            } else {
+                StopCapture();
+                SetPending(shortcut);
+            }
         };
         Deactivated+=(_,_)=>StopCapture();
         Frame(this,root);
     }
 
-    void StartCapture()
+    void StartCapture(bool multiple)
     {
-        if(listening) { StopCapture(); return; }
+        if(listening) {
+            if(sequence && recorded.Count>0) SetPending(string.Join("\nwait:80\n",recorded));
+            StopCapture();
+            return;
+        }
+        recorded.Clear();
+        sequence=multiple;
         listening=true;
-        capture.Content="En écoute…  ·  Cliquer pour arrêter";
+        capture.Content=sequence?"Terminer la séquence":"En écoute… · Cliquer pour arrêter";
         previewHeading.Text="CAPTURE CLAVIER";
         previewFrame.BorderBrush=Blue;
         preview.Children.Clear();
-        preview.Children.Add(Label("Appuie sur la combinaison voulue.",16,BlueLight,true));
+        preview.Children.Add(Label(sequence?"Joue les touches dans l’ordre.":"Appuie sur la combinaison voulue.",16,BlueLight,true));
         save.IsEnabled=false;
         Keyboard.Focus(capture);
+    }
+
+    void ShowSequence()
+    {
+        preview.Children.Clear();
+        var text=Label(string.Join("  →  ",recorded.Select(LabelFor)),14,BlueLight,true);
+        text.TextWrapping=TextWrapping.Wrap;
+        text.MaxWidth=424;
+        preview.Children.Add(text);
     }
 
     void StopCapture()
@@ -129,6 +152,14 @@ sealed class AssignmentEditor : Window
         listening=false;
         capture.Content="Enregistrer un raccourci clavier";
         SetPending(pending);
+    }
+
+    internal static string? CapturedShortcut(KeyEventArgs e)
+    {
+        Key key=e.Key==Key.System?e.SystemKey:e.Key;
+        if(IsModifier(key)||e.IsRepeat) return null;
+        int vk=KeyInterop.VirtualKeyFromKey(key);
+        return vk is >0 and <=255 ? ShortcutFor(vk,Keyboard.Modifiers) : null;
     }
 
     void SetPending(string script)
@@ -181,7 +212,12 @@ sealed class AssignmentEditor : Window
     public static string LabelFor(string script)
     {
         var lines=script.Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
-        if(lines.Length>1)return $"Macro · {lines.Length} actions";
+        if(lines.Length>1) {
+            var actions=lines.Where(line=>!line.StartsWith("wait:",StringComparison.OrdinalIgnoreCase)).ToArray();
+            if(actions.Length>1 && actions.All(line=>line.StartsWith("key:",StringComparison.OrdinalIgnoreCase)))
+                return string.Join(" → ",actions.Select(LabelFor));
+            return $"Macro · {lines.Length} actions";
+        }
         if(lines.Length==0)return "Aucune action";
         string line=lines[0];
         foreach(var preset in Presets)

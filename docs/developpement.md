@@ -12,7 +12,7 @@ git pull --ff-only
 git switch -c feature/nom-court
 ```
 
-Le [workflow de vérification](../.github/workflows/build.yml) compile Windows x64 et le firmware ESP32-C6. Il propose le dossier de publication Windows et les binaires Arduino en artefacts séparés.
+Le [workflow de vérification](../.github/workflows/build.yml) compile Windows x64 et le firmware ESP32-C6. Pour préparer une release, créer un tag au format `v0.1.0`, récupérer l’artefact **MPAD-win-x64** produit pour ce tag, puis joindre **MPAD.exe** et **MPAD-Setup-…-win-x64.msi** à la release GitHub. Les binaires Arduino sont publiés dans un artefact séparé.
 
 ## Compiler le firmware depuis Arduino CLI
 
@@ -21,8 +21,8 @@ La configuration ci-dessous reprend les versions utilisées pour la validation. 
 ```powershell
 arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-arduino-cli lib install "NimBLE-Arduino@2.6.0" "Adafruit MCP23017 Arduino Library@2.3.2" "Adafruit BusIO@1.17.4"
-arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc --output-dir dist/esp32-c6 Firmware/MPAD
+arduino-cli lib install "NimBLE-Arduino@2.6.0" "Adafruit MCP23017 Arduino Library@2.3.2" "Adafruit BusIO@1.17.4" "GFX Library for Arduino@1.6.9" "AnimatedGIF@2.2.0"
+arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc,FlashSize=16M --output-dir dist/esp32-c6 Firmware/MPAD
 ```
 
 Pour Windows, utiliser la [commande de compilation du README](../README.md#2-compiler-et-ouvrir-lapplication-windows). Quitter l’instance déjà lancée avant de remplacer les DLL du dossier de publication.

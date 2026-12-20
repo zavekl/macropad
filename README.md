@@ -8,13 +8,14 @@
 
 | Disponible dans cette version | Prévu pour une prochaine version |
 | --- | --- |
-| Détection et reconnexion Bluetooth Low Energy de l’ESP32-C6 | Interface sur l’écran TFT physique et images sur microSD |
-| Capture d’un raccourci en pressant directement ses touches | Animations locales, par exemple un fond fixe avec une zone animée |
-| Actions distinctes pour les rotations gauche et droite et l’appui de chaque encodeur | Pilotage et réglage de la luminosité du ruban ARGB |
-| Volume, lecture, changement de piste et défilement des sorties audio Windows | Affichage du morceau en cours via les sessions média de Windows |
+| Détection et reconnexion Bluetooth Low Energy de l’ESP32-C6 | Affichage du morceau en cours via les sessions média de Windows |
+| Capture d’un raccourci en pressant directement ses touches | Autres animations locales personnalisables |
+| Actions distinctes pour les rotations gauche et droite et l’appui de chaque encodeur | |
+| Pilotage du ruban WS2812B 5 V sur GPIO6 depuis **Paramètres → Éclairage** | |
+| Volume, lecture, changement de piste et défilement des sorties audio Windows | |
 | Retour visuel sur le dessin, sauvegarde locale et exécution en zone de notification | Mise en cohérence du plan matériel à quatre encodeurs avec un futur firmware |
 
-L’écran affiché **dans l’application** montre la dernière action reçue. Le TFT **physique** figure dans les plans du projet et attend son intégration au firmware.
+L’écran affiché **dans l’application** montre la dernière action reçue. Le TFT **physique** affiche l'attente BLE, l'animation de démarrage depuis la microSD, puis la console des commandes.
 
 ## Aperçu du boîtier
 
@@ -31,7 +32,9 @@ git clone https://github.com/zavekl/macropad.git
 Set-Location macropad
 ```
 
-Le dépôt contient les sources. Pour récupérer une version Windows déjà compilée, ouvrir le dernier lancement réussi de [Vérifications M’PAD](https://github.com/zavekl/macropad/actions/workflows/build.yml) sur `main`, puis télécharger l’artefact **MPAD-win-x64**. Les artefacts de compilation ont une durée de conservation limitée.
+Pour installer M’PAD sur Windows 11 x64, télécharger le fichier **MPAD-Setup-…-win-x64.msi** depuis les [releases GitHub](https://github.com/zavekl/macropad/releases). Double-cliquer sur le MSI, puis ouvrir **M’PAD** depuis le menu Démarrer. L’installation peut demander une confirmation administrateur. **MPAD.exe** est la version portable. Les deux incluent le runtime .NET.
+
+Avant la première release, l’artefact **MPAD-win-x64** du dernier lancement réussi de [Vérifications M’PAD](https://github.com/zavekl/macropad/actions/workflows/build.yml) sur `main` contient les mêmes fichiers. Extraire l’artefact avant de les ouvrir.
 
 ### 2. Compiler et ouvrir l’application Windows
 
@@ -57,12 +60,14 @@ L’application cible Windows 11 x64 avec Bluetooth LE. Elle se lance en utilisa
 
 1. Suivre le [brochage du firmware actuel](docs/materiel/prototype.md). Les plans à quatre encodeurs décrivent une autre configuration matérielle.
 2. Dans Arduino IDE, installer le cœur [ESP32 par Espressif](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) et choisir **ESP32C6 Dev Module**.
-3. Installer **NimBLE-Arduino 2.x**, **Adafruit MCP23017 Arduino Library** et **Adafruit BusIO**. La compilation automatique fixe les versions [dans le workflow](.github/workflows/build.yml).
+3. Installer **NimBLE-Arduino 2.x**, **Adafruit MCP23017 Arduino Library**, **Adafruit BusIO**, **GFX Library for Arduino 1.6.9** et **AnimatedGIF 2.2.0**. Choisir **Flash Size : 16 MB**. La compilation automatique fixe les versions [dans le workflow](.github/workflows/build.yml).
 4. Ouvrir [MPAD.ino](Firmware/MPAD/MPAD.ino), sélectionner le port COM de la carte, puis activer **USB CDC On Boot** si le câble est branché sur l’USB natif de l’ESP32. Téléverser pour que ce réglage soit pris en compte.
 5. Ouvrir le moniteur série à **115200 bauds**. Le firmware indique l’adresse du MCP23017 détecté et répète `M'PAD BLE pret` quand il annonce son service.
 6. Activer le Bluetooth sur le PC et attendre **Connecté** dans M’PAD. L’application découvre le périphérique automatiquement, en principe sans appairage manuel.
 
 Sur le prototype utilisé pour le diagnostic, le MCP23017 répondait à **`0x27`**. Le firmware recherche toutes les adresses de `0x20` à `0x27`.
+
+L'écran physique joue `/animations/super_earth_boot.gif` depuis la microSD pendant l'attente BLE, avec des cycles de huit secondes. Il passe à la console dès que le PC est connecté et que les huit premières secondes sont écoulées. Après une déconnexion, le GIF revient pendant l'attente et s'arrête dès que le PC se reconnecte. Sans carte ou GIF lisible, la console apparaît après connexion. Voir la [préparation de la carte et les essais](docs/animation-demarrage.md).
 
 ## Affecter les commandes
 
@@ -130,6 +135,7 @@ Les frappes partent vers l’application au premier plan. Le Bloc-notes est un b
 | [examples/](examples/) | Essai indépendant du MCP23017 avec un interrupteur |
 | [docs/materiel/](docs/materiel/) | Brochage, schémas, plan de soudure et notes sur les composants |
 | [docs/protocole-ble.md](docs/protocole-ble.md) | Service Bluetooth et format des notifications |
+| [docs/interface-tactile.md](docs/interface-tactile.md) | Installation du client tactile, calibration et données d’écran |
 | [docs/developpement.md](docs/developpement.md) | Compilation reproductible, contrôles et flux Git |
 | [docs/images/](docs/images/) | Rendu 3D fourni et aperçu de la console Windows |
 

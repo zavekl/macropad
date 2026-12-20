@@ -3,6 +3,7 @@ name: Vérifications M’PAD
 on:
   push:
     branches: [main, develop]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
@@ -21,13 +22,19 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Publier l’application autonome
+      - name: Construire l’EXE autonome et l’installateur MSI
         shell: pwsh
-        run: dotnet publish Windows/MPAD.csproj -c Release -r win-x64 --self-contained true -o dist/win-x64
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.1.0' }
+          dotnet publish Windows/MPAD.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none "-p:Version=$version" -o dist/win-x64
+          dotnet tool install wix --version 5.0.2 --tool-path dist/wix
+          ./dist/wix/wix.exe build -arch x64 -d "Version=$version" -d "PublishDir=dist/win-x64" -o "dist/MPAD-Setup-$version-win-x64.msi" Windows/Installer/MPAD.wxs
       - uses: actions/upload-artifact@v6
         with:
           name: MPAD-win-x64
-          path: dist/win-x64/
+          path: |
+            dist/win-x64/MPAD.exe
+            dist/MPAD-Setup-*-win-x64.msi
           if-no-files-found: error
 
   firmware:
@@ -46,9 +53,9 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls "$ESP32_INDEX"
           arduino-cli core install esp32:esp32@3.3.12 --additional-urls "$ESP32_INDEX"
-          arduino-cli lib install "NimBLE-Arduino@2.6.0" "Adafruit MCP23017 Arduino Library@2.3.2" "Adafruit BusIO@1.17.4"
+          arduino-cli lib install "NimBLE-Arduino@2.6.0" "Adafruit MCP23017 Arduino Library@2.3.2" "Adafruit BusIO@1.17.4" "GFX Library for Arduino@1.6.9" "AnimatedGIF@2.2.0"
       - name: Compiler pour ESP32-C6 avec USB CDC
-        run: arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc --output-dir dist/esp32-c6 Firmware/MPAD
+        run: arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc,FlashSize=16M --output-dir dist/esp32-c6 Firmware/MPAD
       - uses: actions/upload-artifact@v6
         with:
           name: MPAD-firmware-esp32c6
