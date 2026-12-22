@@ -80,14 +80,17 @@ Les panneaux **Switchs** et **Encodeurs** sous le dessin servent de récapitulat
 
 | Commande | Profil neuf |
 | --- | --- |
-| B1 / B2 | Copier / coller |
-| B3 | Capture d’écran Windows |
-| B4 | Lecture / pause |
+| B1 | Ouvrir Discord |
+| B2 | Ouvrir YouTube dans le navigateur par défaut |
+| B3 | Ouvrir Spotify |
+| B4 | Ouvrir Google Chrome |
 | B5 | Ouvrir l’Explorateur |
 | B6 | Afficher le bureau |
 | E1 gauche / droite / appui | Baisser le volume / monter le volume / couper le son |
 | E2 gauche / droite / appui | Piste précédente / suivante / lecture ou pause |
 | E3 gauche / droite / appui | Sortie audio précédente / suivante / `Ctrl+0` |
+
+Discord et Spotify s’ouvrent dans le navigateur si Windows ne trouve pas l’application. B4 ouvre Chrome s’il est installé. Un profil existant garde ses affectations. Les quatre actions sont disponibles dans **Actions intégrées**.
 
 Le défilement utilise les **sorties de lecture actives** de Windows. Le nom de la sortie choisie s’affiche dans l’écran du dessin et les affectations d’un profil existant restent prioritaires.
 

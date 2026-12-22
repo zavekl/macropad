@@ -22,8 +22,8 @@ public sealed class Dashboard : Window
     readonly string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MPAD", "macros.json");
     readonly Dictionary<string, string> scripts = new()
     {
-        ["B1"]="key:Ctrl+C", ["B2"]="key:Ctrl+V", ["B3"]="key:Win+Shift+S",
-        ["B4"]="play", ["B5"]="open:explorer.exe", ["B6"]="key:Win+D",
+        ["B1"]="open:discord://-/channels/@me", ["B2"]="open:https://www.youtube.com/",
+        ["B3"]="open:spotify:", ["B4"]="open:chrome.exe", ["B5"]="open:explorer.exe", ["B6"]="key:Win+D",
         ["E1-"]="volume-", ["E1+"]="volume+", ["E1P"]="mute",
         ["E2-"]="previous", ["E2+"]="next", ["E2P"]="play",
         ["E3-"]="audio-", ["E3+"]="audio+", ["E3P"]="key:Ctrl+0"
