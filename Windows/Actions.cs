@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -59,26 +58,6 @@ static class Actions {
  }
  static void Text(string s){var list=new List<INPUT>();foreach(char c in s){list.Add(Key(0,4,c));list.Add(Key(0,6,c));}if(list.Count>0)Send(list);}
 
- static void Open(string target)
- {
-  const string discord = "discord://-/channels/@me";
-  const string spotify = "spotify:";
-  try { Launch(target); }
-  catch(Win32Exception error) when(error.NativeErrorCode is 2 or 3 or 1155)
-  {
-   if(target == discord) Launch("https://discord.com/app");
-   else if(target == spotify) Launch("https://open.spotify.com/");
-   else if(target.Equals("chrome.exe", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("Google Chrome est introuvable. Installe-le pour utiliser cette action.", error);
-   else throw;
-  }
-
-  static void Launch(string destination)
-  {
-   using var process=Process.Start(new ProcessStartInfo(destination) { UseShellExecute=true });
-  }
- }
-
  public static async Task<string?> Execute(string script)
  {
   string? feedback=null;
@@ -90,7 +69,7 @@ static class Actions {
    {
     case "key": Shortcut(argument); break;
     case "text": Text(argument); break;
-    case "open": Open(argument); break;
+    case "open": await AppLauncher.Open(argument); break;
     case "wait": await Task.Delay(Math.Clamp(int.Parse(argument),0,10000)); break;
     case "volume+": Shortcut("VolumeUp"); break;
     case "volume-": Shortcut("VolumeDown"); break;

@@ -90,7 +90,7 @@ Les panneaux **Switchs** et **Encodeurs** sous le dessin servent de récapitulat
 | E2 gauche / droite / appui | Piste précédente / suivante / lecture ou pause |
 | E3 gauche / droite / appui | Sortie audio précédente / suivante / `Ctrl+0` |
 
-Discord et Spotify s’ouvrent dans le navigateur si Windows ne trouve pas l’application. B4 ouvre Chrome s’il est installé. Un profil existant garde ses affectations. Les quatre actions sont disponibles dans **Actions intégrées**.
+M’PAD réutilise une fenêtre ouverte de Discord, Spotify ou Chrome. Pour YouTube et les versions web de Discord et Spotify, il sélectionne l’onglet existant lorsqu’il peut le reconnaître. Discord et Spotify privilégient l’application installée. Les quatre actions sont disponibles dans **Actions intégrées** et un profil existant garde ses affectations.
 
 Le défilement utilise les **sorties de lecture actives** de Windows. Le nom de la sortie choisie s’affiche dans l’écran du dessin et les affectations d’un profil existant restent prioritaires.
 

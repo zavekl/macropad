@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string] $Version = '0.1.1',
+    [string] $Version = '0.1.2',
     [string] $DotNet = 'dotnet',
     [string] $OutputDir = (Join-Path $PSScriptRoot '../../dist/installer')
 )
