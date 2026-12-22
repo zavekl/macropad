@@ -12,7 +12,13 @@ git pull --ff-only
 git switch -c feature/nom-court
 ```
 
-Le [workflow de vérification](../.github/workflows/build.yml) compile Windows x64 et le firmware ESP32-C6. Pour préparer une release, créer un tag au format `v0.1.0`, récupérer l’artefact **MPAD-win-x64** produit pour ce tag, puis joindre **MPAD.exe** et **MPAD-Setup-…-win-x64.msi** à la release GitHub. Les binaires Arduino sont publiés dans un artefact séparé.
+Le [workflow de vérification](../.github/workflows/build.yml) compile Windows x64 et le firmware ESP32-C6. Pour construire l’installateur localement avec PowerShell 7.3 ou ultérieur et le SDK .NET 10 :
+
+```powershell
+./Windows/Installer/Build-Setup.ps1 -Version 0.1.0
+```
+
+Le fichier `dist/installer/MPAD-Setup-0.1.0-win-x64.exe` contient le MSI WiX et l’application autonome. Vérifier l’installation, le lancement depuis le menu Démarrer et la désinstallation avant publication. Pour livrer la version, créer un tag au format `v0.1.0` et joindre l’EXE d’installation à la release GitHub. L’artefact **MPAD-win-x64** du workflow contient les versions installable et portable. Les binaires Arduino sont dans un artefact séparé.
 
 ## Compiler le firmware depuis Arduino CLI
 

@@ -120,7 +120,7 @@ void loop(){uint16_t g=mcp.readGPIOAB();uint32_t now=millis();
  }
  MpadPanelLink::Lighting light;
  if (bleConnected && panelLink.takeLighting(light)) {
-  const uint8_t ack[]={0xDF,1,light.sequence,uint8_t(lighting.set(light.settings))};
+  const uint8_t ack[]={0xDF,1,light.sequence,uint8_t(lighting.set(light.settings,now))};
   events->setValue(ack,sizeof(ack));events->notify();
  }
  lighting.update(now);

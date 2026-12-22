@@ -1,0 +1,15 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="M’PAD" Manufacturer="zavekl" Version="$(var.Version)"
+          UpgradeCode="1F98D9AC-D299-42D8-AB95-07884DD03F9C"
+          IconSourceFile="Windows/MPAD.ico" Compressed="yes"
+          AboutUrl="https://github.com/zavekl/macropad">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl=""
+                                              SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage Id="MpadMsi" SourceFile="$(var.MsiPath)" Compressed="yes" Visible="no" />
+    </Chain>
+  </Bundle>
+</Wix>

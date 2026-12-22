@@ -32,9 +32,9 @@ git clone https://github.com/zavekl/macropad.git
 Set-Location macropad
 ```
 
-Pour installer M’PAD sur Windows 11 x64, télécharger le fichier **MPAD-Setup-…-win-x64.msi** depuis les [releases GitHub](https://github.com/zavekl/macropad/releases). Double-cliquer sur le MSI, puis ouvrir **M’PAD** depuis le menu Démarrer. L’installation peut demander une confirmation administrateur. **MPAD.exe** est la version portable. Les deux incluent le runtime .NET.
+Pour installer M’PAD sur Windows 11 x64, télécharger **MPAD-Setup-…-win-x64.exe** dans les fichiers de la [dernière release GitHub](https://github.com/zavekl/macropad/releases/latest). Double-cliquer sur l’installateur, puis ouvrir **M’PAD** depuis le menu Démarrer. L’installateur contient l’application et .NET et fonctionne hors ligne. Il installe M’PAD pour le compte Windows courant. Pour le retirer, utiliser **Paramètres → Applications → Applications installées**.
 
-Avant la première release, l’artefact **MPAD-win-x64** du dernier lancement réussi de [Vérifications M’PAD](https://github.com/zavekl/macropad/actions/workflows/build.yml) sur `main` contient les mêmes fichiers. Extraire l’artefact avant de les ouvrir.
+**MPAD.exe**, lorsqu’il est proposé séparément, est la version portable. Le firmware ESP32 s’installe séparément sur la carte en suivant les étapes plus bas.
 
 ### 2. Compiler et ouvrir l’application Windows
 

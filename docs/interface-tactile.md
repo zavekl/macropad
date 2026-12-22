@@ -41,7 +41,7 @@ Dans le jeu, affecter les directions des stratagèmes à **Z** (haut), **S** (ba
 
 ## Éclairage WS2812B
 
-Dans **Paramètres → Éclairage**, saisir le nombre de LED, choisir **Éteint**, **Couleur fixe** ou **Arc-en-ciel**, régler la luminosité et cliquer sur **Appliquer**. Le client mémorise les réglages et les renvoie à la reconnexion. Le ruban démarre éteint. La sortie de données est sur **GPIO6**, prévue dans le schéma du M’PAD. Le pilote RMT envoie le signal GRB à 800 kbit/s sans attendre la fin d’une trame dans la boucle principale. Le nombre de LED est réglable de 1 à 144. [RMT ESP32-C6](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-reference/peripherals/rmt.html)
+Dans **Paramètres → Éclairage**, saisir le nombre de LED, choisir **Éteint**, **Couleur fixe**, **Arc-en-ciel** ou **Respiration lente**, puis cliquer sur **Appliquer**. La respiration fait varier l’intensité de la couleur choisie sur un cycle de huit secondes. La roue de couleur règle la teinte et la saturation. Le réglage de clarté, les couleurs prédéfinies et le champ HEX permettent d’affiner la couleur. Le curseur de luminosité va de 1 à 100 %, avec un plafond de 40 % sur le ruban. Le client mémorise les réglages et les renvoie à la reconnexion. Le ruban démarre éteint. La sortie de données est sur **GPIO6**, prévue dans le schéma du M’PAD. Le pilote RMT envoie le signal GRB à 800 kbit/s sans attendre la fin d’une trame dans la boucle principale. Le nombre de LED est réglable de 1 à 144. [RMT ESP32-C6](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-reference/peripherals/rmt.html)
 
 Alimenter le ruban en **5 V** avec une alimentation adaptée et relier sa masse à celle de l’ESP32. Pour la ligne de données, utiliser un convertisseur de niveau 3,3 V vers 5 V, par exemple un 74AHCT125, puis la résistance de **330 Ω** près de **DIN**. Faire les connexions hors tension. [Câblage et alimentation des rubans NeoPixel](https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections)
 
@@ -68,7 +68,7 @@ Service `6e400001-b5a3-f393-e0a9-e50e24dcca9e`, notifications `6e400003-…`, é
 | PC → ESP32 | `DC idLo idHi 00 offsetLo offsetHi fin données` | Secteurs et grille de sélection, 4 951 octets. Avec affluence, trois entrées de 28 octets sont ajoutées, pour 5 035 octets au total. |
 | PC → ESP32 | `DD idLo idHi 00 offsetLo offsetHi fin texte` | Titre long du morceau, transmis uniquement quand il change ou lors d’une reconnexion |
 | PC → ESP32 | `E0 idLo idHi 00 offsetLo offsetHi fin texte` | Citation ASCII suivie d’un saut de ligne et de son auteur, 512 octets maximum |
-| PC → ESP32 | `DE 01 seq mode nombre luminosite R G B` | Ruban WS2812B. Le mode vaut 0 (éteint), 1 (fixe) ou 2 (arc-en-ciel). La luminosité est comprise entre 0 et 100. |
+| PC → ESP32 | `DE 01 seq mode nombre luminosite R G B` | Ruban WS2812B. Le mode vaut 0 (éteint), 1 (fixe), 2 (arc-en-ciel) ou 3 (respiration lente). La luminosité est comprise entre 0 et 100 et le firmware la plafonne à 40. |
 | ESP32 → PC | `DF 01 seq état` | Le pilote RMT a accepté le réglage si état vaut 1. |
 
 L’instantané est en little-endian. Le firmware accepte aussi les anciens instantanés de 194 et 290 octets. Les champs sont décrits dans `MpadPanelLink.h`. Le firmware n’applique qu’un message complet et valide. Les fragments d’instantané restent limités à 20 octets. Les avatars et les briefings utilisent la taille négociée par Bluetooth, jusqu’à 244 octets par fragment. Un changement de connexion efface le réassemblage, et Windows renvoie l’état complet.

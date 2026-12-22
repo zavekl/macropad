@@ -1,8 +1,10 @@
 #pragma once
 #include <Arduino.h>
 #include <driver/rmt_tx.h>
+#include <math.h>
 
 class MpadLighting {
+  enum Mode : uint8_t { off, fixed, rainbowMode, breathing };
  public:
   static constexpr uint8_t pin=6, maxLeds=144;
   struct Settings {
@@ -37,29 +39,38 @@ class MpadLighting {
     Serial.printf("ARGB GPIO%u : WS2812B pret\n",unsigned(pin));
   }
 
-  bool set(const Settings& next) {
-    if (!channel || next.mode>2 || !next.count || next.count>maxLeds || next.brightness>100) return false;
+  bool set(const Settings& next,uint32_t now) {
+    if (!channel || next.mode>breathing || !next.count || next.count>maxLeds || next.brightness>100) return false;
+    if (next.mode==breathing && settings.mode!=breathing) breathStarted=now;
     settings=next;
     dirty=true;
     return true;
   }
 
   void update(uint32_t now) {
-    if (!channel || (!dirty && (settings.mode!=2 || settings.brightness==0)) || now-lastFrame<40) return;
+    const bool animated=settings.brightness && (settings.mode==rainbowMode || settings.mode==breathing);
+    if (!channel || (!dirty && !animated) || now-lastFrame<40) return;
     if (inFlight && rmt_tx_wait_all_done(channel,0)!=ESP_OK) return;
+    unsigned brightness=100u*min(settings.brightness,maxBrightness);
+    if (settings.mode==breathing) {
+      constexpr uint32_t period=8000;
+      constexpr float turn=6.28318530718f;
+      const float phase=((now-breathStarted)%period)*(turn/period);
+      brightness=unsigned(lroundf(brightness*(0.5f-0.5f*cosf(phase))));
+    }
     const uint8_t count=max(settings.count,previousCount);
     for (int i=0;i<count;++i) {
       uint8_t r=0,g=0,b=0;
-      if (settings.mode && i<settings.count) {
-        if (settings.mode==1) {
-          r=settings.red;g=settings.green;b=settings.blue;
-        } else {
+      if (settings.mode!=off && i<settings.count) {
+        if (settings.mode==rainbowMode) {
           rainbow(uint8_t(i*256/settings.count+now/30),r,g,b);
+        } else {
+          r=settings.red;g=settings.green;b=settings.blue;
         }
       }
-      frame[i*3]=scale(g);
-      frame[i*3+1]=scale(r);
-      frame[i*3+2]=scale(b);
+      frame[i*3]=scale(g,brightness);
+      frame[i*3+1]=scale(r,brightness);
+      frame[i*3+2]=scale(b,brightness);
     }
     rmt_transmit_config_t tx{};
     tx.flags.queue_nonblocking=1;
@@ -69,14 +80,17 @@ class MpadLighting {
   }
 
  private:
+  static constexpr uint8_t maxBrightness=40;
   rmt_channel_handle_t channel=nullptr;
   rmt_encoder_handle_t encoder=nullptr;
   Settings settings{};
   uint8_t frame[maxLeds*3]{},previousCount=maxLeds;
   bool dirty=true,inFlight=false;
-  uint32_t lastFrame=0;
+  uint32_t lastFrame=0,breathStarted=0;
 
-  uint8_t scale(uint8_t channel) const { return (unsigned(channel)*settings.brightness+50)/100; }
+  static uint8_t scale(uint8_t channel,unsigned brightness) {
+    return (unsigned(channel)*brightness+5000)/10000;
+  }
   static void rainbow(uint8_t hue,uint8_t& r,uint8_t& g,uint8_t& b) {
     const unsigned position=unsigned(hue)*3;
     const uint8_t up=position&255,down=255-up;

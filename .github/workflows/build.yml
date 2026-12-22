@@ -22,19 +22,17 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Construire l’EXE autonome et l’installateur MSI
+      - name: Construire l’installateur Windows autonome
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.1.0' }
-          dotnet publish Windows/MPAD.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none "-p:Version=$version" -o dist/win-x64
-          dotnet tool install wix --version 5.0.2 --tool-path dist/wix
-          ./dist/wix/wix.exe build -arch x64 -d "Version=$version" -d "PublishDir=dist/win-x64" -o "dist/MPAD-Setup-$version-win-x64.msi" Windows/Installer/MPAD.wxs
+          ./Windows/Installer/Build-Setup.ps1 -Version $version
       - uses: actions/upload-artifact@v6
         with:
           name: MPAD-win-x64
           path: |
-            dist/win-x64/MPAD.exe
-            dist/MPAD-Setup-*-win-x64.msi
+            dist/installer/MPAD-Setup-*-win-x64.exe
+            dist/installer/publish/MPAD.exe
           if-no-files-found: error
 
   firmware:
