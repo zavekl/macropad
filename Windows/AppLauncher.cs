@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Automation;
@@ -35,6 +36,11 @@ static class AppLauncher
                 if (!TryLaunch(target))
                     throw new InvalidOperationException("Google Chrome est introuvable. Installe-le pour utiliser cette action.");
                 await RestoreAfterLaunch("chrome");
+                break;
+            case "explorer.exe":
+                if (TryRestoreApp("explorer", IsFolderWindow)) return;
+                Launch(target);
+                await RestoreAfterLaunch("explorer", IsFolderWindow);
                 break;
             default:
                 Launch(target);
@@ -126,25 +132,25 @@ static class AppLauncher
         return false;
     }
 
-    static async Task RestoreAfterLaunch(string processName)
+    static async Task RestoreAfterLaunch(string processName, Func<IntPtr, bool>? filter = null)
     {
         // A URI handler can run in an existing process and create its window asynchronously.
         for (int attempt = 0; attempt < 12; attempt++)
         {
-            if (TryRestoreApp(processName)) return;
+            if (TryRestoreApp(processName, filter)) return;
             await Task.Delay(150);
         }
     }
 
-    static bool TryRestoreApp(string name)
+    static bool TryRestoreApp(string name, Func<IntPtr, bool>? filter = null)
     {
-        var windows = AppWindows([name]);
+        var windows = AppWindows([name], filter);
         if (windows.Count == 0) return false;
         Restore(windows[0]);
         return true;
     }
 
-    static List<IntPtr> AppWindows(string[] names)
+    static List<IntPtr> AppWindows(string[] names, Func<IntPtr, bool>? filter = null)
     {
         var ids = new HashSet<uint>();
         foreach (var name in names)
@@ -160,10 +166,18 @@ static class AppLauncher
             if (!IsWindowVisible(handle) || GetWindowTextLength(handle) == 0 || GetWindow(handle, 4) != IntPtr.Zero)
                 return true;
             GetWindowThreadProcessId(handle, out var id);
-            if (ids.Contains(id)) windows.Add(handle);
+            if (ids.Contains(id) && (filter == null || filter(handle))) windows.Add(handle);
             return true;
         }, IntPtr.Zero);
         return windows;
+    }
+
+    static bool IsFolderWindow(IntPtr handle)
+    {
+        // The Explorer process also owns the desktop and taskbar.
+        var windowClass = new StringBuilder(32);
+        GetClassName(handle, windowClass, windowClass.Capacity);
+        return windowClass.ToString() is "CabinetWClass" or "ExploreWClass";
     }
 
     static void Restore(IntPtr handle)
@@ -200,6 +214,7 @@ static class AppLauncher
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr handle);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr handle, uint command);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr handle);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr handle, StringBuilder className, int capacity);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle, out uint id);
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr handle, int command);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr handle);
