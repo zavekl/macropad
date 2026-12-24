@@ -82,7 +82,7 @@ Les panneaux **Switchs** et **Encodeurs** sous le dessin servent de récapitulat
 | --- | --- |
 | B1 | Ouvrir Discord |
 | B2 | Ouvrir YouTube dans le navigateur par défaut |
-| B3 | Ouvrir Spotify |
+| B3 | Ouvrir Deezer |
 | B4 | Ouvrir Google Chrome |
 | B5 | Ouvrir l’Explorateur |
 | B6 | Afficher le bureau |
@@ -90,7 +90,7 @@ Les panneaux **Switchs** et **Encodeurs** sous le dessin servent de récapitulat
 | E2 gauche / droite / appui | Piste précédente / suivante / lecture ou pause |
 | E3 gauche / droite / appui | Sortie audio précédente / suivante / `Ctrl+0` |
 
-M’PAD réutilise une fenêtre ouverte de Discord, Spotify, Chrome ou de l’Explorateur. Pour YouTube et les versions web de Discord et Spotify, il sélectionne l’onglet existant lorsqu’il peut le reconnaître. Discord et Spotify privilégient l’application installée. Ces actions sont disponibles dans **Actions intégrées** et un profil existant garde ses affectations.
+M’PAD réutilise une fenêtre ouverte de Discord, Deezer, Chrome ou de l’Explorateur. Pour YouTube et les versions web de Discord et Deezer, il sélectionne l’onglet existant lorsqu’il peut le reconnaître. Discord et Deezer privilégient l’application installée. Ces actions sont disponibles dans **Actions intégrées** et les profils existants conservent leurs affectations, sauf B3 qui passe à Deezer si son unique action était « Ouvrir Spotify ».
 
 Le défilement utilise les **sorties de lecture actives** de Windows. Le nom de la sortie choisie s’affiche dans l’écran du dessin et les affectations d’un profil existant restent prioritaires.
 

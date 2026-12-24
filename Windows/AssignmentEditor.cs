@@ -18,7 +18,7 @@ sealed class AssignmentEditor : Window
         ("volume-", "Baisser le volume"), ("volume+", "Monter le volume"), ("mute", "Couper / rétablir le son"),
         ("previous", "Piste précédente"), ("next", "Piste suivante"), ("play", "Lecture / pause"),
         ("open:discord://-/channels/@me", "Ouvrir Discord"), ("open:https://www.youtube.com/", "Ouvrir YouTube"),
-        ("open:spotify:", "Ouvrir Spotify"), ("open:chrome.exe", "Ouvrir Chrome"),
+        ("open:deezer:", "Ouvrir Deezer"), ("open:chrome.exe", "Ouvrir Chrome"),
         ("open:explorer.exe", "Ouvrir l’Explorateur"), ("", "Aucune action")
     };
 

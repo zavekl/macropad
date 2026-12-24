@@ -25,6 +25,13 @@ static class AppLauncher
             case Discord:
                 await OpenAppOrWebsite("Discord", Discord, "https://discord.com/app");
                 break;
+            case "deezer:":
+                if (TryRestoreApp("Deezer")) return;
+                if (await TryStartDeezer())
+                    await RestoreAfterLaunch("Deezer");
+                else
+                    await OpenWebsite("Deezer", "https://www.deezer.com/");
+                break;
             case Spotify:
                 await OpenAppOrWebsite("Spotify", Spotify, "https://open.spotify.com/");
                 break;
@@ -46,6 +53,28 @@ static class AppLauncher
                 Launch(target);
                 break;
         }
+    }
+
+    static async Task<bool> TryStartDeezer()
+    {
+        // Prefer the desktop shortcut, including installations without a URI handler.
+        foreach (var folder in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
+        {
+            var root = Environment.GetFolderPath(folder);
+            if (root.Length == 0) continue;
+            foreach (var name in new[] { "Deezer.lnk", @"Deezer\Deezer.lnk" })
+            {
+                var shortcut = System.IO.Path.Combine(root, name);
+                if (System.IO.File.Exists(shortcut) && TryLaunch(shortcut)) return true;
+            }
+        }
+        try
+        {
+            var uri = new Uri("deezer://");
+            return await Launcher.QueryUriSupportAsync(uri, LaunchQuerySupportType.Uri) == LaunchQuerySupportStatus.Available
+                && await Launcher.LaunchUriAsync(uri);
+        }
+        catch (COMException) { return false; }
     }
 
     static async Task OpenAppOrWebsite(string app, string uri, string website)
