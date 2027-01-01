@@ -38,20 +38,10 @@ sealed class Ble : IDisposable {
   try{return await found.Task.WaitAsync(TimeSpan.FromSeconds(15),stop.Token);}
   finally{watcher.Stop();}
  }
- // MaintainConnection is asynchronous: Windows may return the device object
- // before the radio link is ready, especially after a cold boot.
- async Task WaitForLink(CancellationToken token){
-  for(int i=0;i<32;i++){
-   token.ThrowIfCancellationRequested();
-   if(device!.ConnectionStatus==BluetoothConnectionStatus.Connected ||
-      session!.SessionStatus==GattSessionStatus.Active) return;
-   await Task.Delay(250,token);
-  }
-  // An uncached GATT request also triggers a connection on Windows.
- }
  async Task DiscoverService(CancellationToken token){
   for(int attempt=0;attempt<3;attempt++){
-   var sr=await device!.GetGattServicesForUuidAsync(Service,BluetoothCacheMode.Uncached).AsTask(token);
+   // Full uncached discovery establishes the link and enumerates the ESP32's service.
+   var sr=await device!.GetGattServicesAsync(BluetoothCacheMode.Uncached).AsTask(token);
    foreach(var candidate in sr.Services){
     if(sr.Status==GattCommunicationStatus.Success&&candidate.Uuid==Service&&service==null) service=candidate;
     else candidate.Dispose();
@@ -91,16 +81,11 @@ sealed class Ble : IDisposable {
    Status?.Invoke("M’PAD détecté — connexion…");
    device=await BluetoothLEDevice.FromBluetoothAddressAsync(address.Address,address.Type).AsTask(token);
    if(device==null)throw new InvalidOperationException("Appareil inaccessible");
-   step="Activation de la session BLE";
-   session=await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId).AsTask(token);
-   if(session==null)throw new InvalidOperationException("Session inaccessible");
-   if(session.CanMaintainConnection){
-    session.MaintainConnection=true;
-    await WaitForLink(token);
-   }
    step="Lecture du service BLE";
+   Status?.Invoke(step+"…");
    await DiscoverService(token);
    step="Lecture des caractéristiques BLE";
+   Status?.Invoke(step+"…");
    var cr=await service!.GetCharacteristicsAsync(BluetoothCacheMode.Uncached).AsTask(token);
    if(cr.Status!=GattCommunicationStatus.Success) throw new InvalidOperationException(cr.Status.ToString());
    characteristic=cr.Characteristics.FirstOrDefault(c=>c.Uuid==Event);
@@ -113,8 +98,11 @@ sealed class Ble : IDisposable {
      : throw new InvalidOperationException("Notifications BLE non prises en charge");
    characteristic.ValueChanged+=Received;
    step="Abonnement aux boutons";
+   Status?.Invoke(step+"…");
    var result=await characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(subscription).AsTask(token);
    if(result!=GattCommunicationStatus.Success)throw new InvalidOperationException(result.ToString());
+   session=service.Session;
+   if(session.CanMaintainConnection) session.MaintainConnection=true;
    token.ThrowIfCancellationRequested();
    panelRx=cr.Characteristics.FirstOrDefault(c=>c.Uuid==PanelRx);
    attempt.CancelAfter(Timeout.InfiniteTimeSpan);
