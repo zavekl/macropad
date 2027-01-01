@@ -20,7 +20,7 @@ sealed class Ble : IDisposable {
  volatile int pendingLightingId;
  public bool PanelAvailable => panelRx != null;
  public event Action<byte,ushort,ushort>? Touch;
- readonly CancellationTokenSource stop=new(); BluetoothLEDevice? device; GattDeviceService? service; GattCharacteristic? characteristic;
+ readonly CancellationTokenSource stop=new(); BluetoothLEDevice? device; GattSession? session; GattDeviceService? service; GattCharacteristic? characteristic;
  public event Action<string>? Status; public event Action<byte,byte,sbyte>? Packet;
  public void Start()=>_ = Task.Run(Run);
  async Task<(ulong Address, BluetoothAddressType Type)> FindAddress(){
@@ -28,7 +28,8 @@ sealed class Ble : IDisposable {
   var watcher=new BluetoothLEAdvertisementWatcher{ScanningMode=BluetoothLEScanningMode.Active};
   watcher.Received+=(_,e)=>{
    // Windows can deliver the service UUID in a separate scan response.
-   if(e.Advertisement.ServiceUuids.Contains(Service)) found.TrySetResult((e.BluetoothAddress,e.BluetoothAddressType));
+   if(e.Advertisement.ServiceUuids.Contains(Service) || string.Equals(e.Advertisement.LocalName,"M'PAD",StringComparison.Ordinal))
+    found.TrySetResult((e.BluetoothAddress,e.BluetoothAddressType));
   };
   watcher.Stopped+=(_,e)=>{
    if(e.Error!=BluetoothError.Success) found.TrySetException(new InvalidOperationException($"Recherche Bluetooth arrêtée ({e.Error})"));
@@ -37,42 +38,103 @@ sealed class Ble : IDisposable {
   try{return await found.Task.WaitAsync(TimeSpan.FromSeconds(15),stop.Token);}
   finally{watcher.Stop();}
  }
- async Task Run(){while(!stop.IsCancellationRequested){
- string step="Recherche Bluetooth";
- try{
-  Status?.Invoke(step+"…");
-  var address=await FindAddress();
-  step="Ouverture du périphérique BLE";
-  Status?.Invoke("M’PAD détecté — connexion…");
-  device=await BluetoothLEDevice.FromBluetoothAddressAsync(address.Address,address.Type);
-  if(device==null)throw new InvalidOperationException("Appareil inaccessible");
-  step="Lecture du service BLE";
-  var sr=await device.GetGattServicesAsync(BluetoothCacheMode.Uncached);
-  foreach(var candidate in sr.Services){
-   if(candidate.Uuid==Service&&service==null) service=candidate;
-   else candidate.Dispose();
+ // MaintainConnection is asynchronous: Windows may return the device object
+ // before the radio link is ready, especially after a cold boot.
+ async Task WaitForLink(CancellationToken token){
+  for(int i=0;i<32;i++){
+   token.ThrowIfCancellationRequested();
+   if(device!.ConnectionStatus==BluetoothConnectionStatus.Connected ||
+      session!.SessionStatus==GattSessionStatus.Active) return;
+   await Task.Delay(250,token);
   }
-  if(sr.Status!=GattCommunicationStatus.Success||service==null)
-   throw new InvalidOperationException(sr.Status==GattCommunicationStatus.Success?"Service absent":sr.Status.ToString());
-  step="Lecture des caractéristiques BLE";
-  var cr=await service.GetCharacteristicsForUuidAsync(Event,BluetoothCacheMode.Uncached);
-  if(cr.Status!=GattCommunicationStatus.Success||cr.Characteristics.Count==0)
-   throw new InvalidOperationException(cr.Status==GattCommunicationStatus.Success?"Caractéristique absente":cr.Status.ToString());
-  characteristic=cr.Characteristics[0];
-  characteristic.ValueChanged+=Received;
-  step="Abonnement aux boutons";
-  var result=await characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify);
-  if(result!=GattCommunicationStatus.Success)throw new InvalidOperationException(result.ToString());
-  var panel=await service.GetCharacteristicsForUuidAsync(PanelRx,BluetoothCacheMode.Uncached);
-  if(panel.Status==GattCommunicationStatus.Success) panelRx=panel.Characteristics.FirstOrDefault();
-  Status?.Invoke("Connecté");
-  while(!stop.IsCancellationRequested&&device.ConnectionStatus==BluetoothConnectionStatus.Connected)await Task.Delay(750,stop.Token);
- }catch(OperationCanceledException){break;}
- catch(Exception ex){
-  var detail=ex.Message.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??ex.GetType().Name;
-  Status?.Invoke(ex is TimeoutException?"M’PAD introuvable — nouvelle recherche":$"{step} — {detail} (0x{ex.HResult:X8})");
- }finally{panelRx=null;pendingAck?.TrySetResult(false);pendingLighting?.TrySetResult(null);if(characteristic!=null)characteristic.ValueChanged-=Received;characteristic=null;service?.Dispose();service=null;device?.Dispose();device=null;}
- try{await Task.Delay(3000,stop.Token);}catch(OperationCanceledException){break;}
+  // An uncached GATT request also triggers a connection on Windows.
+ }
+ async Task DiscoverService(CancellationToken token){
+  for(int attempt=0;attempt<3;attempt++){
+   var sr=await device!.GetGattServicesForUuidAsync(Service,BluetoothCacheMode.Uncached).AsTask(token);
+   foreach(var candidate in sr.Services){
+    if(sr.Status==GattCommunicationStatus.Success&&candidate.Uuid==Service&&service==null) service=candidate;
+    else candidate.Dispose();
+   }
+   if(service!=null) return;
+   if(sr.Status!=GattCommunicationStatus.Unreachable||attempt==2)
+    throw new InvalidOperationException(sr.Status==GattCommunicationStatus.Success?"Service absent":sr.Status.ToString());
+   await Task.Delay(1000,token);
+  }
+ }
+ static void Release(Action cleanup){
+  try{cleanup();}catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex);}
+ }
+ void ResetConnection(){
+  panelRx=null;
+  pendingAck?.TrySetResult(false);
+  pendingLighting?.TrySetResult(null);
+  var oldCharacteristic=characteristic; characteristic=null;
+  if(oldCharacteristic!=null) Release(()=>oldCharacteristic.ValueChanged-=Received);
+  var oldService=service; service=null;
+  var oldSession=session; session=null;
+  var oldDevice=device; device=null;
+  if(oldSession!=null) Release(()=>oldSession.MaintainConnection=false);
+  if(oldService!=null) Release(oldService.Dispose);
+  if(oldSession!=null) Release(oldSession.Dispose);
+  if(oldDevice!=null) Release(oldDevice.Dispose);
+ }
+ async Task Run(){while(!stop.IsCancellationRequested){
+  string step="Recherche Bluetooth";
+  try{
+   Status?.Invoke(step+"…");
+   var address=await FindAddress();
+   using var attempt=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+   attempt.CancelAfter(TimeSpan.FromSeconds(45));
+   var token=attempt.Token;
+   step="Ouverture du périphérique BLE";
+   Status?.Invoke("M’PAD détecté — connexion…");
+   device=await BluetoothLEDevice.FromBluetoothAddressAsync(address.Address,address.Type).AsTask(token);
+   if(device==null)throw new InvalidOperationException("Appareil inaccessible");
+   step="Activation de la session BLE";
+   session=await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId).AsTask(token);
+   if(session==null)throw new InvalidOperationException("Session inaccessible");
+   if(session.CanMaintainConnection){
+    session.MaintainConnection=true;
+    await WaitForLink(token);
+   }
+   step="Lecture du service BLE";
+   await DiscoverService(token);
+   step="Lecture des caractéristiques BLE";
+   var cr=await service!.GetCharacteristicsAsync(BluetoothCacheMode.Uncached).AsTask(token);
+   if(cr.Status!=GattCommunicationStatus.Success) throw new InvalidOperationException(cr.Status.ToString());
+   characteristic=cr.Characteristics.FirstOrDefault(c=>c.Uuid==Event);
+   if(characteristic==null)throw new InvalidOperationException("Caractéristique absente");
+   var properties=characteristic.CharacteristicProperties;
+   var subscription=(properties & GattCharacteristicProperties.Notify)!=0
+    ? GattClientCharacteristicConfigurationDescriptorValue.Notify
+    : (properties & GattCharacteristicProperties.Indicate)!=0
+     ? GattClientCharacteristicConfigurationDescriptorValue.Indicate
+     : throw new InvalidOperationException("Notifications BLE non prises en charge");
+   characteristic.ValueChanged+=Received;
+   step="Abonnement aux boutons";
+   var result=await characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(subscription).AsTask(token);
+   if(result!=GattCommunicationStatus.Success)throw new InvalidOperationException(result.ToString());
+   token.ThrowIfCancellationRequested();
+   panelRx=cr.Characteristics.FirstOrDefault(c=>c.Uuid==PanelRx);
+   attempt.CancelAfter(Timeout.InfiniteTimeSpan);
+   Status?.Invoke("Connecté");
+   // Allow a short grace period for Windows to update the connection status.
+   int disconnected=0;
+   while(!stop.IsCancellationRequested){
+    await Task.Delay(750,stop.Token);
+    disconnected=device.ConnectionStatus==BluetoothConnectionStatus.Connected?0:disconnected+1;
+    if(disconnected>=2) break;
+   }
+   if(!stop.IsCancellationRequested) Status?.Invoke("Déconnecté — nouvelle recherche");
+  }catch(OperationCanceledException) when(stop.IsCancellationRequested){break;}
+  catch(Exception ex){
+   var cause=ex.GetBaseException();
+   var detail=cause.Message.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??cause.GetType().Name;
+   Status?.Invoke(ex is TimeoutException&&step=="Recherche Bluetooth"?"M’PAD introuvable — nouvelle recherche":
+    ex is OperationCanceledException?$"{step} — délai dépassé, nouvelle tentative":$"{step} — {detail} (0x{cause.HResult:X8})");
+  }finally{ResetConnection();}
+  try{await Task.Delay(3000,stop.Token);}catch(OperationCanceledException){break;}
  }}
  void Received(GattCharacteristic sender,GattValueChangedEventArgs e){
   using var reader=DataReader.FromBuffer(e.CharacteristicValue);
